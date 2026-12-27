@@ -1,14 +1,22 @@
-<idea-plugin>
+<idea-plugin url="https://github.com/sqlcj/intellij-plugin">
     <id>org.sqlcj</id>
     <name>sqlcj</name>
     <vendor email="contact@sqlcj.org" url="https://sqlcj.org">sqlcj</vendor>
     <description><![CDATA[
-        <p>Shows the errors <a href="https://github.com/sqlcj/sqlcj">sqlcj</a> finds in your PostgreSQL
-        queries and schema while you type, before you save.</p>
-        <p>Leads from the name of a query to its generated Java method, and back with the link
-        <b>Go to SQL Query</b> above the method.</p>
-        <p>Needs a project with a <code>sqlcj.yaml</code> or <code>sqlcj.yml</code>.</p>
+        <p>See SQL errors while you type, and jump between a PostgreSQL query and its generated Java method.</p>
+        <p><a href="https://github.com/sqlcj/sqlcj">sqlcj</a> generates type-safe Java code from PostgreSQL
+        queries. This plugin brings it into the editor:</p>
+        <ul>
+            <li>A misspelled column is underlined at that word, before you save.</li>
+            <li>The name of a query leads to its generated Java method.</li>
+            <li>The link <b>Go to SQL Query</b> above the method leads back to the query.</li>
+        </ul>
+        <p>Needs a project with a <code>sqlcj.yaml</code> or <code>sqlcj.yml</code>. The
+        <a href="https://sqlcj.org/docs/latest/quickstart/">quickstart</a> sets up a first one.</p>
     ]]></description>
+    <change-notes><![CDATA[
+        <p>The first release.</p>
+    ]]></change-notes>
 
     <depends>com.intellij.modules.platform</depends>
     <depends>com.intellij.modules.lsp</depends>
