@@ -5,6 +5,7 @@ import com.intellij.codeInsight.codeVision.CodeVisionEntry;
 import com.intellij.codeInsight.codeVision.ui.model.CodeVisionListData;
 import com.intellij.codeInsight.codeVision.ui.renderers.BlockCodeVisionInlayRenderer;
 import com.intellij.codeInsight.daemon.impl.DaemonCodeAnalyzerEx;
+import com.intellij.codeInsight.daemon.impl.HighlightInfo;
 import com.intellij.ide.impl.OpenProjectTask;
 import com.intellij.lang.annotation.HighlightSeverity;
 import com.intellij.openapi.actionSystem.ActionManager;
@@ -20,6 +21,7 @@ import com.intellij.openapi.editor.Document;
 import com.intellij.openapi.editor.Editor;
 import com.intellij.openapi.editor.Inlay;
 import com.intellij.openapi.editor.ex.util.EditorUtil;
+import com.intellij.openapi.editor.impl.DocumentMarkupModel;
 import com.intellij.openapi.fileEditor.FileDocumentManager;
 import com.intellij.openapi.fileEditor.FileEditorManager;
 import com.intellij.openapi.fileEditor.TextEditor;
@@ -160,6 +162,16 @@ final class Ide {
 
             return marks;
         });
+    }
+
+    /** Every error in the editor as IntelliJ IDEA describes it, for the message of a failure. */
+    List<HighlightInfo> errors(Editor editor) {
+        return ReadAction.computeBlocking(
+            () -> Arrays.stream(DocumentMarkupModel.forDocument(editor.getDocument(), project, true).getAllHighlighters())
+                .map(HighlightInfo::fromRangeHighlighter)
+                .filter(info -> info != null && info.getSeverity() == HighlightSeverity.ERROR)
+                .toList()
+        );
     }
 
     /** Invokes Go To Declaration on a word that the text holds once. */

@@ -230,6 +230,8 @@ final class IdeStart implements AutoCloseable {
         }
 
         command.add("-Djava.awt.headless=true");
+        // The IDE then keeps every message between it and the server.
+        command.add("-Didea.log.trace.categories=#com.intellij.platform.lsp");
         command.add("-Duser.home=" + home);
         command.add("-Djava.util.prefs.userRoot=" + home);
 
@@ -317,6 +319,18 @@ final class IdeStart implements AutoCloseable {
             if (Files.exists(file)) {
                 Files.copy(file, logs.resolve(file.getFileName()), StandardCopyOption.REPLACE_EXISTING);
             }
+        }
+
+        Path messages = directory.resolve("log/language-services");
+
+        if (Files.exists(messages)) {
+            Path target = logs.resolve("messages");
+
+            if (Files.exists(target)) {
+                delete(target);
+            }
+
+            copy(messages, target);
         }
     }
 
