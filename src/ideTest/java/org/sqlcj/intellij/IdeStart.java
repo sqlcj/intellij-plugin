@@ -1,6 +1,12 @@
 package org.sqlcj.intellij;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
+import java.io.File;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -8,10 +14,12 @@ import java.nio.file.SimpleFileVisitor;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.nio.file.attribute.PosixFilePermissions;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -163,11 +171,7 @@ final class IdeStart implements AutoCloseable {
         Path result = directory.resolve("result");
         Path output = directory.resolve("output");
         ProcessBuilder builder = new ProcessBuilder(
-            launcher().toString(),
-            "sqlcjTest",
-            scenario,
-            project().toString(),
-            result.toString()
+            command(List.of("sqlcjTest", scenario, project().toString(), result.toString()))
         ).directory(directory.toFile()).redirectErrorStream(true).redirectOutput(output.toFile());
 
         builder.environment().clear();
@@ -180,7 +184,12 @@ final class IdeStart implements AutoCloseable {
 
             assertEquals(
                 "passed",
-                Files.exists(result) ? Files.readString(result) : "The IDE " + (ended ? "ended" : "took too long")
+                Files.exists(result)
+                    ? Files.readString(result)
+                    : "The IDE %s and printed:%n%s".formatted(
+                        ended ? "ended with " + process.exitValue() : "took too long",
+                        end(output)
+                    )
             );
         } finally {
             kill(process);
@@ -188,31 +197,74 @@ final class IdeStart implements AutoCloseable {
         }
     }
 
-    private static Path launcher() {
-        return IDE.resolve(WINDOWS ? "bin/idea64.exe" : MAC ? "MacOS/idea" : "bin/idea");
+    /** The last part of a file, which is enough to see why an IDE ended. */
+    private static String end(Path file) throws IOException {
+        String text = new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
+
+        return text.substring(Math.max(0, text.length() - 3_000));
+    }
+
+    /**
+     * The command that the IDE describes in its product-info.json. Its launcher
+     * runs the same one, but on macOS it ends without a word in a test.
+     */
+    private List<String> command(List<String> arguments) throws IOException {
+        Path description = IDE.resolve(MAC ? "Resources/product-info.json" : "product-info.json");
+        JsonObject launch = JsonParser.parseString(Files.readString(description))
+            .getAsJsonObject()
+            .getAsJsonArray("launch")
+            .get(0)
+            .getAsJsonObject();
+        List<String> command = new ArrayList<>();
+
+        command.addAll(Files.readAllLines(description.resolveSibling(launch.get("vmOptionsFilePath").getAsString())));
+        command.removeIf(String::isBlank);
+
+        for (JsonElement argument : launch.getAsJsonArray("additionalJvmArguments")) {
+            command.add(
+                argument.getAsString()
+                    .replace("$APP_PACKAGE/Contents", IDE.toString())
+                    .replace("$IDE_HOME", IDE.toString())
+                    .replace("%IDE_HOME%", IDE.toString())
+            );
+        }
+
+        command.add("-Djava.awt.headless=true");
+        command.add("-Duser.home=" + home);
+        command.add("-Djava.util.prefs.userRoot=" + home);
+
+        for (String name : List.of("config", "system", "plugins", "log")) {
+            command.add("-Didea.%s.path=%s".formatted(name, directory.resolve(name)));
+        }
+
+        command.addAll(options);
+        command.add("-cp");
+        command.add(
+            launch.getAsJsonArray("bootClassPathJarNames")
+                .asList()
+                .stream()
+                .map(jar -> IDE.resolve("lib").resolve(jar.getAsString()).toString())
+                .collect(Collectors.joining(File.pathSeparator))
+        );
+        command.add(launch.get("mainClass").getAsString());
+        command.addAll(arguments);
+
+        // In a file, because the command is too long for Windows.
+        Path file = Files.write(
+            directory.resolve("arguments"),
+            command.stream().map(part -> '"' + part.replace("\\", "\\\\").replace("\"", "\\\"") + '"').toList()
+        );
+
+        return List.of(
+            description.resolveSibling(launch.get("javaExecutablePath").getAsString()).toString(),
+            "@" + file
+        );
     }
 
     private Map<String, String> environment() throws IOException {
-        Path properties = Files.writeString(directory.resolve("idea.properties"), """
-            idea.config.path=%1$s/config
-            idea.system.path=%1$s/system
-            idea.plugins.path=%1$s/plugins
-            idea.log.path=%1$s/log
-            """.formatted(directory.toString().replace('\\', '/')));
-        List<String> isolation = List.of(
-            "-Djava.awt.headless=true",
-            "-Duser.home=" + home,
-            "-Djava.util.prefs.userRoot=" + home
-        );
-        Path vmOptions = Files.write(
-            directory.resolve("idea.vmoptions"),
-            Stream.concat(isolation.stream(), options.stream()).toList()
-        );
         Map<String, String> environment = new HashMap<>();
 
         environment.put("HOME", home.toString());
-        environment.put("IDEA_PROPERTIES", properties.toString());
-        environment.put("IDEA_VM_OPTIONS", vmOptions.toString());
 
         if (WINDOWS) {
             // Without the first one, a program does not even start.

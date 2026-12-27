@@ -163,6 +163,10 @@ testing {
         register<JvmTestSuite>("ideTest") {
             useJUnitJupiter("6.1.3")
 
+            dependencies {
+                implementation("com.google.code.gson:gson:2.13.2")
+            }
+
             targets.configureEach {
                 testTask {
                     inputs.files(ideTestPlugins)
