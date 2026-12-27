@@ -1,0 +1,26 @@
+<idea-plugin>
+    <id>org.sqlcj</id>
+    <name>sqlcj</name>
+    <vendor email="contact@sqlcj.org" url="https://sqlcj.org">sqlcj</vendor>
+    <description><![CDATA[
+        <p>Shows the errors <a href="https://github.com/sqlcj/sqlcj">sqlcj</a> finds in your PostgreSQL
+        queries and schema while you type, before you save.</p>
+        <p>Leads from the name of a query to its generated Java method, and back with the link
+        <b>Go to SQL Query</b> above the method.</p>
+        <p>Needs a project with a <code>sqlcj.yaml</code> or <code>sqlcj.yml</code>.</p>
+    ]]></description>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.modules.lsp</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <platform.lsp.integrationProvider implementation="org.sqlcj.intellij.SqlcjIntegrationProvider"/>
+        <applicationConfigurable parentId="tools" id="org.sqlcj.settings" displayName="sqlcj"
+                                 instance="org.sqlcj.intellij.SqlcjConfigurable"/>
+    </extensions>
+
+    <applicationListeners>
+        <listener class="org.sqlcj.intellij.ConfigurationListener"
+                  topic="com.intellij.openapi.vfs.newvfs.BulkFileListener"/>
+    </applicationListeners>
+</idea-plugin>

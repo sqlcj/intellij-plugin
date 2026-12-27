@@ -1,0 +1,14 @@
+<idea-plugin>
+    <id>org.sqlcj.test</id>
+    <name>sqlcj IDE driver</name>
+    <version>1</version>
+    <vendor>sqlcj</vendor>
+    <idea-version since-build="261.26222"/>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends>org.sqlcj</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <appStarter id="sqlcjTest" implementation="org.sqlcj.intellij.test.Driver"/>
+    </extensions>
+</idea-plugin>
