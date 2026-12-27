@@ -20,6 +20,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalTime;
 import java.util.List;
 
 import static org.sqlcj.intellij.test.Ide.check;
@@ -235,7 +236,7 @@ final class Scenarios {
         waitUntil(
             "the marks are " + List.of(marks),
             () -> ide.marks(editor).equals(List.of(marks)),
-            () -> ide.marks(editor)
+            () -> ide.marks(editor) + " in " + ide.errors(editor) + " at " + LocalTime.now()
         );
     }
 

@@ -13,6 +13,9 @@ WHERE emial = :email;
 
 Here `emial` is underlined, because `users` has no such column.
 
+New to sqlcj? The [quickstart](https://sqlcj.org/docs/latest/quickstart/) sets up
+a first project.
+
 ## Between a query and its method
 
 - **From SQL to Java:** use **Go to Declaration or Usages** (Ctrl+B) on the name
