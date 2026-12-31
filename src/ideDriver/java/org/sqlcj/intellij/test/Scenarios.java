@@ -69,6 +69,9 @@ final class Scenarios {
             "WHERE email = :email;",
             "WHERE email = :email;\n\n-- name: FindUserByName :optional\nSELECT *\nFROM users\nWHERE = :name;\n"
         );
+        waitForMarks(ide, queries, new Mark(12, "="));
+
+        ide.replace(queries, "FROM users\nWHERE = :name;", "FROM usres;");
         waitForMarks(ide, queries, new Mark(9, "-- name: FindUserByName :optional"));
         assertLeadsToMethod(ide, queries);
 
