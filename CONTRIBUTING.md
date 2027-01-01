@@ -26,7 +26,7 @@ use an installed one instead, name its directory in every command:
 ./gradlew build -PidePath="$HOME/.local/share/JetBrains/Toolbox/apps/intellij-idea"
 ```
 
-The installable plugin is `build/distributions/sqlcj-0.1.1.zip`.
+The installable plugin is `build/distributions/sqlcj-0.1.2.zip`.
 
 The tests install it in the real IntelliJ IDEA and start that six times, on a
 large machine three at once, without a window. Each start has temporary directories and an empty
