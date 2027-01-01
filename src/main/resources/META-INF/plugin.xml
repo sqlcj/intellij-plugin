@@ -16,11 +16,9 @@
     ]]></description>
     <change-notes><![CDATA[
         <ul>
-            <li>Contains sqlcj 0.2.0. Its <a href="https://github.com/sqlcj/sqlcj/blob/master/CHANGELOG.md">changelog</a> lists what changed.</li>
-            <li>Marks the exact word at a syntax error, and the line of an error in a schema file or in sqlcj.yaml.</li>
-            <li>Finds a second statement in a query, and a line that is almost a <code>-- name:</code> line.</li>
-            <li>Shows a clear message for SQL that is nested very deeply. Before, old errors stayed on the screen.</li>
-            <li>Has a new icon.</li>
+            <li>Contains sqlcj 0.3.0. Its <a href="https://github.com/sqlcj/sqlcj/blob/master/CHANGELOG.md">changelog</a> lists what changed.</li>
+            <li>Accepts a write inside <code>WITH</code>, such as <code>WITH archived AS (DELETE FROM users ...)</code>. Before, it was marked as an error.</li>
+            <li>Says what to write instead of <code>VALUES</code> inside <code>WITH</code>, and of <code>old</code> and <code>new</code> in <code>RETURNING</code>.</li>
         </ul>
     ]]></change-notes>
 
